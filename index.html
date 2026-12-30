@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="author" content="vbqu" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+  />
+  <title>FrameAtlas · vbqu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --line: #39393a;
+      --ink: #f7f6f1;
+      --accent: #ffcb54;
+    }
+    body {
+      margin: 0;
+      background: #141415;
+      color: var(--ink);
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(1270px, 94%);
+      margin: auto;
+    }
+    header,
+    .row,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      height: 80px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 26px;
+    }
+    .logo {
+      width: 33px;
+      height: 29px;
+      border: 3px solid var(--accent);
+      border-radius: 5px;
+      background:
+        linear-gradient(
+          90deg,
+          transparent 42%,
+          var(--accent) 42% 55%,
+          transparent 55%
+        ),
+        linear-gradient(transparent 43%, var(--accent) 43% 57%, transparent 57%);
+      transform: rotate(-8deg);
+    }
+    header b {
+      font-size: 22px;
+      letter-spacing: -0.9px;
+    }
+    small,
+    p,
+    footer {
+      font-size: 13px;
+      color: #b1b1b4;
+    }
+    .push {
+      margin-left: auto;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      background: #262628;
+      color: inherit;
+      border: 1px solid #444447;
+      border-radius: 8px;
+      cursor: pointer;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    button:hover {
+      background: #38383a;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .primary {
+      background: var(--accent);
+      color: #201905;
+      font-weight: 650;
+      border: 0;
+    }
+    .primary:hover {
+      background: #ffdb83;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 292px;
+      gap: 26px;
+    }
+    h1,
+    h2 {
+      font-size: 22px;
+      letter-spacing: -0.6px;
+      margin: 0;
+    }
+    h1 {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    aside,
+    dialog {
+      background: #1e1e20;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      align-self: start;
+      color: var(--ink);
+    }
+    label {
+      display: block;
+      color: #cccccf;
+      font-size: 13px;
+      flex: 1;
+      min-width: 0;
+      margin: 15px 0 0;
+    }
+    input,
+    select {
+      width: 100%;
+      margin-top: 7px;
+      cursor: text;
+      font-size: 15px;
+    }
+    select {
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      width: auto;
+      margin: 0 6px 0 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    #frames {
+      display: grid;
+      gap: 10px;
+      margin: 20px 0;
+      grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+    }
+    .tile {
+      padding: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 0;
+      position: relative;
+      background: #090909;
+    }
+    .tile canvas {
+      width: 100%;
+      display: block;
+    }
+    .tile span {
+      position: absolute;
+      bottom: 6%;
+      right: 4%;
+      background: #000c;
+      color: white;
+      font: clamp(9px, 1vw, 12px) monospace;
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+    .tile:hover,
+    .tile:focus-visible {
+      outline: 2px solid var(--accent);
+    }
+    #status {
+      color: var(--accent);
+      font-size: 13px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    aside button {
+      width: 100%;
+      margin-top: 16px;
+    }
+    #download {
+      margin-top: 10px;
+    }
+    #report {
+      font: 12px monospace;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 18px 0;
+    }
+    footer {
+      padding: 18px 0;
+      border-top: 1px solid var(--line);
+      margin-top: 25px;
+    }
+    dialog {
+      width: min(630px, 95%);
+    }
+    dialog::backdrop {
+      background: #090909c9;
+    }
+    #still {
+      width: 100%;
+      max-height: 48vh;
+      object-fit: contain;
+      display: block;
+      margin: 10px 0;
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      padding: 0;
+    }
+    #readout {
+      font: 14px monospace;
+      color: var(--accent);
+    }
+    #modalStatus {
+      min-height: 20px;
+      color: #ffcba6;
+    }
+    .over {
+      outline: 3px dashed var(--accent);
+      outline-offset: 6px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 100%;
+        gap: 8px;
+      }
+      header {
+        height: auto;
+        gap: 8px;
+        padding: 16px 0;
+        margin-bottom: 16px;
+      }
+      header small {
+        display: none;
+      }
+      header b {
+        font-size: 18px;
+      }
+      .logo {
+        width: 25px;
+        height: 23px;
+      }
+      header button {
+        padding: 9px;
+        font-size: 13px;
+      }
+      #frames {
+        gap: 5px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #frames button:only-child {
+        grid-column: span 2;
+      }
+      dialog button {
+        font-size: 13px;
+        padding: 8px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span class="logo"></span><b>FrameAtlas</b><small>by vbqu</small
+      ><button class="push" id="demo">Demo</button
+      ><button class="primary" id="open">Open video</button>
+    </header>
+    <input hidden id="file" type="file" accept="video/*" />
+    <div class="grid">
+      <section>
+        <div class="row">
+          <h1 id="name">Contact sheet</h1>
+          <small class="push" id="report"></small>
+        </div>
+        <div id="frames"></div>
+        <p id="help">
+          Click a frame to replace it or save a full-resolution still. Drop a
+          video anywhere to start.
+        </p>
+        <div id="status" role="status"></div>
+      </section>
+      <aside>
+        <h2>Contact sheet</h2>
+        <div class="row">
+          <label
+            >Columns<select id="cols">
+              <option>1</option>
+              <option>2</option>
+              <option selected>3</option>
+              <option>4</option>
+              <option>5</option>
+              <option>6</option>
+            </select></label
+          >
+          <label
+            >Rows<select id="rows">
+              <option>1</option>
+              <option>2</option>
+              <option selected>3</option>
+              <option>4</option>
+              <option>5</option>
+              <option>6</option>
+            </select></label
+          >
+        </div>
+        <div class="row">
+          <label
+            >Start (s)<input
+              id="start"
+              type="number"
+              step="0.001"
+              min="0"
+              value="0"
+          /></label>
+          <label
+            >End (s)<input id="end" type="number" step="0.001" min="0"
+          /></label>
+        </div>
+        <button id="build">Resample frames</button>
+        <hr />
+        <label
+          >Sheet title<input id="title" maxlength="70" value="Contact sheet"
+        /></label>
+        <label
+          >Tile width<select id="size">
+            <option value="240">240 px</option>
+            <option selected value="480">480 px</option>
+            <option value="720">720 px</option>
+          </select></label
+        >
+        <label
+          ><input id="times" type="checkbox" checked />Show timestamps</label
+        >
+        <label
+          ><input id="heading" type="checkbox" checked />Include title &amp;
+          dimensions</label
+        >
+        <button id="download" class="primary">Save sheet · PNG</button>
+        <p id="resolution"></p>
+      </aside>
+    </div>
+    <footer>
+      FrameAtlas / vbqu<span class="push">Local processing · no uploads</span>
+    </footer>
+    <dialog id="edit">
+      <div class="row">
+        <h2 id="modalTitle"></h2>
+        <output id="readout" class="push"></output>
+      </div>
+      <canvas id="still"></canvas>
+      <input
+        id="seek"
+        aria-label="Frame time"
+        type="range"
+        min="0"
+        step="0.001"
+      />
+      <div id="modalStatus" role="status"></div>
+      <div class="row">
+        <button id="back">−0.1 s</button><button id="forward">+0.1 s</button
+        ><button id="saveStill">Save still</button
+        ><button class="push" id="cancel">Cancel</button
+        ><button class="primary" id="replace">Replace</button>
+      </div>
+    </dialog>
+  </main>
+  <script>
+    "use strict";
+    // FrameAtlas by vbqu
+    const $ = (id) => document.getElementById(id);
+    const value = (id) => Number($(id).value);
+    const notify = (text) => ($("status").textContent = text);
+    let source = null,
+      tiles = [],
+      busy = false,
+      active = 0,
+      decoded = null,
+      previewing = false,
+      requested = 0;
+    function clock(seconds) {
+      const t = Math.round(seconds * 1000),
+        pad = (n, k = 2) => String(n).padStart(k, "0");
+      return (
+        pad(Math.floor(t / 3600000)) +
+        ":" +
+        pad(Math.floor(t / 60000) % 60) +
+        ":" +
+        pad(Math.floor(t / 1000) % 60) +
+        "." +
+        pad(t % 1000, 3)
+      );
+    }
+    function surface(w, h) {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      return c;
+    }
+    // The sample is rendered procedurally so the app has no asset dependencies.
+    function landscape(c, t) {
+      const g = c.getContext("2d"),
+        p = t / 36;
+      const sky = g.createLinearGradient(0, 0, 0, 540);
+      sky.addColorStop(
+        0,
+        "hsl(" + (206 + 48 * p) + " 45% " + (45 - 24 * p) + "%)",
+      );
+      sky.addColorStop(
+        0.64,
+        "hsl(" + (44 - 32 * p) + " 98% " + (82 - 20 * p) + "%)",
+      );
+      sky.addColorStop(1, "#e5855a");
+      g.fillStyle = sky;
+      g.fillRect(0, 0, 960, 540);
+      g.fillStyle = "#ffedbd";
+      g.beginPath();
+      g.arc(725 - 470 * p, 110 + p * 223, 54, 0, 7);
+      g.fill();
+      for (let layer = 0; layer < 5; layer++) {
+        g.fillStyle = ["#a17277", "#854e63", "#593e56", "#31314a", "#161e31"][
+          layer
+        ];
+        g.beginPath();
+        g.moveTo(0, 540);
+        for (let x = 0; x <= 960; x += 4) {
+          const u = x + t * (6 + layer * 9) + layer * 138;
+          const y =
+            242 +
+            layer * 55 +
+            50 * Math.sin(u / 128) +
+            31 * Math.sin(u / 58) +
+            8 * Math.sin(u / 19) +
+            3 * Math.sin(u / 6);
+          g.lineTo(x, y);
+        }
+        g.lineTo(960, 540);
+        g.fill();
+      }
+      for (let i = 0; i < 5; i++) {
+        const x = 75 + i * 74 + p * 435,
+          y = 152 + 30 * Math.sin(i + 3 * p);
+        g.lineWidth = 3;
+        g.strokeStyle = "#20243b";
+        g.beginPath();
+        g.moveTo(x - 15, y - 4);
+        g.quadraticCurveTo(x - 6, y - 5, x, y + 3);
+        g.quadraticCurveTo(x + 7, y - 6, x + 16, y - 7);
+        g.stroke();
+      }
+    }
+    function waitMedia(v, event, action) {
+      return new Promise((resolve, reject) => {
+        const finish = (err) => {
+          clearTimeout(timer);
+          v.removeEventListener(event, ok);
+          v.removeEventListener("error", fail);
+          if (err) reject(err);
+          else resolve();
+        };
+        const ok = () => finish(),
+          fail = () =>
+            finish(Error("Cannot decode video. Try a supported WebM or MP4."));
+        const timer = setTimeout(fail, 18000);
+        v.addEventListener(event, ok);
+        v.addEventListener("error", fail);
+        try {
+          action();
+        } catch (e) {
+          finish(e);
+        }
+      });
+    }
+    async function grab(time, w) {
+      const { video: v, width, height } = source;
+      const canvas = surface(w, Math.max(1, Math.round((w * height) / width)));
+      if (v) {
+        if (v.seeking || Math.abs(v.currentTime - time) > 0.00001)
+          await waitMedia(v, "seeked", () => (v.currentTime = time));
+        canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height);
+      } else {
+        const tmp = surface(width, height);
+        landscape(tmp, time);
+        canvas
+          .getContext("2d")
+          .drawImage(tmp, 0, 0, canvas.width, canvas.height);
+      }
+      return canvas;
+    }
+    function dimensions() {
+      const w = value("size"),
+        h = Math.max(1, Math.round((w * source.height) / source.width)),
+        gap = 10;
+      const top = $("heading").checked ? 62 : 0;
+      const width = value("cols") * (w + gap) + gap,
+        height = value("rows") * (h + gap) + gap + top;
+      return { w, h, width, height, gap, top };
+    }
+    function sync() {
+      const { width, height } = dimensions();
+      const ok = width * height <= 24000000 && height <= 12000;
+      $("resolution").textContent = ok
+        ? width + " × " + height + " pixels"
+        : "Reduce grid or tile width (24 MP maximum).";
+      $("download").disabled = busy || !tiles.length || !ok;
+      $("build").disabled = busy || !ok;
+      const match =
+        tiles.length > 0 && tiles.length === value("cols") * value("rows");
+      $("frames").style.setProperty("--columns", value("cols"));
+      document
+        .querySelectorAll(".tile span")
+        .forEach((e) => (e.hidden = !$("times").checked));
+      if (!match) $("download").disabled = true;
+    }
+    function lock(on) {
+      busy = on;
+      document
+        .querySelectorAll("main>header button,aside input,aside select,.tile")
+        .forEach((el) => (el.disabled = on));
+      sync();
+    }
+    function render() {
+      const box = $("frames");
+      box.replaceChildren();
+      tiles.forEach(({ image, time }, i) => {
+        const b = document.createElement("button");
+        b.className = "tile";
+        b.setAttribute("aria-label", "Edit frame " + (i + 1));
+        const tag = document.createElement("span");
+        tag.textContent = clock(time);
+        b.append(image, tag);
+        b.onclick = () => openEditor(i);
+        box.append(b);
+      });
+      sync();
+    }
+    function invalidate() {
+      tiles = [];
+      render();
+      notify("Click Resample frames to apply the new selection.");
+    }
+    async function build() {
+      const a = value("start"),
+        b = value("end"),
+        n = value("cols") * value("rows");
+      if (
+        !$("start").value ||
+        !$("end").value ||
+        a < 0 ||
+        b <= a ||
+        b > source.duration + 0.001
+      ) {
+        notify("Choose a valid range inside this clip.");
+        return;
+      }
+      if ($("build").disabled) return;
+      lock(true);
+      const batch = [];
+      try {
+        for (let i = 0; i < n; i++) {
+          notify("Sampling " + (i + 1) + " of " + n + "…");
+          const time = a + ((Math.min(source.duration, b) - a) * (i + 0.5)) / n;
+          batch.push({
+            time,
+            image: await grab(time, Math.min(720, source.width)),
+          });
+        }
+        tiles = batch;
+        render();
+        notify("");
+      } catch (e) {
+        notify(e.message);
+      } finally {
+        lock(false);
+      }
+    }
+    async function load(file) {
+      if (busy || $("edit").open) return;
+      if (source) lock(true);
+      let candidate;
+      try {
+        if (file) {
+          const v = document.createElement("video");
+          v.muted = true;
+          v.playsInline = true;
+          v.preload = "auto";
+          candidate = { video: v, url: URL.createObjectURL(file) };
+          await waitMedia(v, "loadeddata", () => (v.src = candidate.url));
+          if (
+            !Number.isFinite(v.duration) ||
+            v.duration < 0.001 ||
+            !v.videoWidth ||
+            !v.videoHeight ||
+            v.videoWidth * v.videoHeight > 34000000 ||
+            v.videoHeight / v.videoWidth > 5
+          )
+            throw Error(
+              "Use a video up to 34 MP and a height-to-width ratio of 5 or less.",
+            );
+          Object.assign(candidate, {
+            duration: v.duration,
+            width: v.videoWidth,
+            height: v.videoHeight,
+          });
+        } else candidate = { duration: 36, width: 960, height: 540 };
+      } catch (e) {
+        if (candidate?.url) URL.revokeObjectURL(candidate.url);
+        lock(false);
+        notify(e.message);
+        return;
+      }
+      if (source?.url) {
+        source.video.removeAttribute("src");
+        source.video.load();
+        URL.revokeObjectURL(source.url);
+      }
+      source = candidate;
+      $("name").textContent = file ? file.name : "Last light · demo";
+      $("title").value = file ? "Contact sheet" : "Last light";
+      $("report").textContent =
+        source.width +
+        " × " +
+        source.height +
+        "   /   " +
+        clock(source.duration);
+      $("start").value = 0;
+      $("end").value = Math.floor(source.duration * 1000) / 1000;
+      $("size").value = 480;
+      $("cols").value = 3;
+      $("rows").value = source.height > source.width ? 2 : 3;
+      tiles = [];
+      render();
+      lock(false);
+      await build();
+    }
+    function download(c, name) {
+      c.toBlob((blob) => {
+        if (!blob) {
+          notify("Could not encode PNG. Try a smaller size.");
+          return;
+        }
+        const link = document.createElement("a");
+        link.download = name;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      }, "image/png");
+    }
+    function exportSheet() {
+      const { w, h, width, height, gap, top } = dimensions(),
+        canvas = surface(width, height),
+        g = canvas.getContext("2d");
+      g.fillStyle = "#141415";
+      g.fillRect(0, 0, width, height);
+      if (top) {
+        g.fillStyle = "#f9f8f2";
+        g.font = "bold 21px system-ui";
+        g.fillText($("title").value, 12, 29, width - 24);
+        g.fillStyle = "#ffcb54";
+        g.font = "14px monospace";
+        g.fillText($("report").textContent, 12, 53, width - 24);
+      }
+      tiles.forEach(({ image, time }, i) => {
+        const x = gap + (i % value("cols")) * (w + gap),
+          y = top + gap + Math.floor(i / value("cols")) * (h + gap);
+        g.drawImage(image, x, y, w, h);
+        if ($("times").checked) {
+          const font = Math.min(h * 0.45, Math.round(w * 0.04)),
+            label = clock(time);
+          g.font = font + "px monospace";
+          const len = g.measureText(label).width + font;
+          g.fillStyle = "#000c";
+          g.fillRect(
+            x + w - len - font * 0.3,
+            y + h - font * 1.85,
+            len,
+            font * 1.55,
+          );
+          g.fillStyle = "white";
+          g.fillText(label, x + w - len + font * 0.2, y + h - font * 0.75);
+        }
+      });
+      download(canvas, "FrameAtlas.png");
+    }
+    function openEditor(i) {
+      if (busy) return;
+      active = i;
+      decoded = null;
+      $("modalTitle").textContent = "Frame " + (i + 1);
+      $("seek").max = Math.max(0.001, source.duration - 0.001);
+      $("seek").value = tiles[i].time;
+      $("edit").showModal();
+      refresh();
+    }
+    async function refresh() {
+      requested = value("seek");
+      $("readout").textContent = clock(requested);
+      if (previewing) return;
+      previewing = true;
+      $("replace").disabled =
+        $("saveStill").disabled =
+        $("cancel").disabled =
+          true;
+      $("modalStatus").textContent = "Loading…";
+      try {
+        let time;
+        do {
+          time = requested;
+          decoded = await grab(time, source.width);
+        } while (requested !== time);
+        const c = $("still");
+        c.width = decoded.width;
+        c.height = decoded.height;
+        c.getContext("2d").drawImage(decoded, 0, 0);
+        $("modalStatus").textContent = "";
+        $("replace").disabled = $("saveStill").disabled = false;
+      } catch (e) {
+        $("modalStatus").textContent = e.message;
+      } finally {
+        previewing = false;
+        $("cancel").disabled = false;
+      }
+    }
+    $("edit").oncancel = (e) => {
+      if (previewing) e.preventDefault();
+    };
+    $("replace").onclick = () => {
+      const image = tiles[active].image;
+      image
+        .getContext("2d")
+        .drawImage(decoded, 0, 0, image.width, image.height);
+      tiles[active].time = requested;
+      render();
+      $("edit").close();
+    };
+    $("saveStill").onclick = () =>
+      download(decoded, "frame-" + Math.round(requested * 1000) + "ms.png");
+    $("cancel").onclick = () => $("edit").close();
+    $("edit").onclose = () => {
+      decoded = null;
+      $("still").width = 1;
+    };
+    $("seek").oninput = refresh;
+    for (const [id, delta] of [
+      ["forward", 0.1],
+      ["back", -0.1],
+    ])
+      $(id).onclick = () => {
+        $("seek").value = value("seek") + delta;
+        refresh();
+      };
+    $("build").onclick = build;
+    $("download").onclick = exportSheet;
+    for (const id of ["cols", "rows", "start", "end"])
+      $(id).oninput = invalidate;
+    for (const id of ["size", "heading", "times"]) $(id).oninput = sync;
+    $("open").onclick = () => $("file").click();
+    $("demo").onclick = () => load(null);
+    $("file").onchange = (e) => {
+      const f = e.target.files[0];
+      if (f) load(f);
+      e.target.value = "";
+    };
+    window.ondragover = (e) => {
+      e.preventDefault();
+      $("frames").classList.add("over");
+    };
+    window.ondragleave = () => $("frames").classList.remove("over");
+    window.ondrop = (e) => {
+      e.preventDefault();
+      window.ondragleave();
+      const f = e.dataTransfer.files[0];
+      if (f) load(f);
+    };
+    load(null);
+  </script>
+</html>
