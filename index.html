@@ -277,6 +277,54 @@
         padding: 8px;
       }
     }
+  
+    /* Local glass surfaces. No external fonts or images. */
+    body {
+      --glow: #ffce68;
+      --halo: #e58055;
+      --edge: #ffffff26;
+      --surface: linear-gradient(140deg,#ffffff0e,transparent),#111624b5;
+      --depth: #0009;
+      min-height: 100vh;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 75% 74% at 2% 0%, #ffce6832, transparent 80%),
+        radial-gradient(ellipse 56% 64% at 99% 40%, #e580552e, transparent 86%),
+        linear-gradient(155deg, #0b0e18,#101525 68%,#0a0c15);
+      background-attachment: fixed;
+    }
+    header { border-color: var(--edge); }
+    aside {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-radius: 22px;
+      box-shadow: inset 0 1px 0 #ffffff35, 0 18px 50px -22px var(--depth);
+      backdrop-filter: blur(26px) saturate(135%);
+    }
+    button,select,input,textarea,.link {
+      border-radius: 11px;
+      transition: box-shadow .18s, transform .18s, border-color .18s;
+    }
+    button:enabled:hover,.link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -6px var(--depth);
+    }
+    button:enabled:active { transform: translateY(1px); }
+    :focus-visible { outline: 3px solid #ffce68; outline-offset: 3px; }
+    h1 { letter-spacing: -.055em; text-wrap: balance; }
+    h2 { letter-spacing: -.03em; }
+    .primary,.logo,.brand svg,header b:first-child {
+      filter: drop-shadow(0 5px 11px #ffce6852);
+    }
+    input[type=range],input[type=checkbox]{accent-color: #ffce68}
+    @media(prefers-reduced-motion: reduce){
+      button,select,input,textarea,.link { transition:none; transform:none!important }
+    }
+    @media(max-width:600px){
+      aside {border-radius:16px}
+      button,select {min-height:38px}
+    }
+.tile{border:1px solid #fff3;border-radius:14px}.tile:hover{outline:2px solid var(--glow)}
   </style>
   <main>
     <header>
