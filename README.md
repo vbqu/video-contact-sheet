@@ -1,8 +1,8 @@
-# FrameAtlas
+# Video Contact Sheet · FrameAtlas
 
 **See a whole video at a glance. Replace a single bad frame without rebuilding the grid.** A browser tool by [vbqu](https://github.com/vbqu).
 
-[Download FrameAtlas](https://github.com/vbqu/FrameAtlas/archive/refs/heads/main.zip) · [MIT license](LICENSE)
+[Download FrameAtlas](https://github.com/vbqu/video-contact-sheet/archive/refs/heads/main.zip) · [MIT license](LICENSE)
 
 ![FrameAtlas showing nine timestamped frames of an illustrated sunset](preview.png)
 
